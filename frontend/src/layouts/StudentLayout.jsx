@@ -1,7 +1,6 @@
 ﻿/**
- * StudentLayout.jsx
- * Wraps all /student/* pages with a sidebar and top header.
- * Redirects to /login if no student session exists.
+ * StudentLayout.jsx — wraps all /student/* pages.
+ * Verifies JWT cookie via /api/auth/me. Role must be "student".
  */
 
 import { useState } from "react";
@@ -11,7 +10,7 @@ import {
   CreditCard, BadgeCheck, Award, User, HelpCircle,
   ChevronLeft, ChevronRight, X, Menu, LogOut, Bell,
 } from "lucide-react";
-import { getSession, clearSession } from "../hooks/useStudentStore";
+import { useAuthGuard, logoutApi } from "../hooks/useAuth";
 import ThemeToggle from "../components/common/ThemeToggle";
 
 const NAV = [
@@ -50,8 +49,8 @@ function NavItem({ item, collapsed }) {
 function SidebarContent({ collapsed, setCollapsed, closeMobile, isMobile, student }) {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    clearSession();
+  const handleLogout = async () => {
+    await logoutApi();
     navigate("/login");
   };
 
@@ -125,92 +124,93 @@ function SidebarContent({ collapsed, setCollapsed, closeMobile, isMobile, studen
   );
 }
 
-/* ── Guard: redirect if no student session ───────────────────────── */
-function StudentGuard({ children }) {
-  const navigate = useNavigate();
-  const session  = getSession();
-  if (!session) {
-    // Use setTimeout to avoid "navigate during render" warning
-    setTimeout(() => navigate("/login", { replace: true }), 0);
-    return null;
-  }
-  return children;
-}
-
 /* ── Main layout ─────────────────────────────────────────────────── */
 export default function StudentLayout() {
   const [collapsed,  setCollapsed]  = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const session = getSession();
+  const navigate = useNavigate();
+
+  const { user, loading, authorized } = useAuthGuard(["student"]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--bg)" }}>
+        <div className="w-6 h-6 rounded-full border-2 animate-spin" style={{ borderColor: "var(--primary)", borderTopColor: "transparent" }} />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    navigate("/login", { replace: true });
+    return null;
+  }
 
   return (
-    <StudentGuard>
-      <div className="flex h-screen overflow-hidden" style={{ background: "var(--bg)" }}>
-        {/* Desktop sidebar */}
-        <aside
-          className="hidden md:flex flex-col h-screen border-r shrink-0 transition-all duration-300"
-          style={{ width: collapsed ? "64px" : "240px", background: "var(--surface)", borderColor: "var(--border)" }}
+    <div className="flex h-screen overflow-hidden" style={{ background: "var(--bg)" }}>
+      {/* Desktop sidebar */}
+      <aside
+        className="hidden md:flex flex-col h-screen border-r shrink-0 transition-all duration-300"
+        style={{ width: collapsed ? "64px" : "240px", background: "var(--surface)", borderColor: "var(--border)" }}
+      >
+        <SidebarContent collapsed={collapsed} setCollapsed={setCollapsed} isMobile={false} closeMobile={() => {}} student={user} />
+      </aside>
+
+      {/* Mobile overlay */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 md:hidden" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setMobileOpen(false)} />
+      )}
+
+      {/* Mobile sidebar */}
+      <aside
+        className="fixed left-0 top-0 h-full z-50 md:hidden flex flex-col border-r transition-transform duration-300"
+        style={{ width: "240px", background: "var(--surface)", borderColor: "var(--border)", transform: mobileOpen ? "translateX(0)" : "translateX(-100%)" }}
+      >
+        <SidebarContent collapsed={false} setCollapsed={setCollapsed} isMobile closeMobile={() => setMobileOpen(false)} student={user} />
+      </aside>
+
+      {/* Main area */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Top navbar */}
+        <header
+          className="shrink-0 flex items-center justify-between gap-4 px-5 py-3 border-b"
+          style={{ background: "var(--surface)", borderColor: "var(--border)" }}
         >
-          <SidebarContent collapsed={collapsed} setCollapsed={setCollapsed} isMobile={false} closeMobile={() => {}} student={session} />
-        </aside>
-
-        {/* Mobile overlay */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-40 md:hidden" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setMobileOpen(false)} />
-        )}
-
-        {/* Mobile sidebar */}
-        <aside
-          className="fixed left-0 top-0 h-full z-50 md:hidden flex flex-col border-r transition-transform duration-300"
-          style={{ width: "240px", background: "var(--surface)", borderColor: "var(--border)", transform: mobileOpen ? "translateX(0)" : "translateX(-100%)" }}
-        >
-          <SidebarContent collapsed={false} setCollapsed={setCollapsed} isMobile closeMobile={() => setMobileOpen(false)} student={session} />
-        </aside>
-
-        {/* Main area */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          {/* Top navbar */}
-          <header
-            className="shrink-0 flex items-center justify-between gap-4 px-5 py-3 border-b"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+          <button
+            onClick={() => setMobileOpen((p) => !p)}
+            className="md:hidden p-2 rounded-lg"
+            style={{ color: "var(--text-muted)" }}
           >
-            <button
-              onClick={() => setMobileOpen((p) => !p)}
-              className="md:hidden p-2 rounded-lg"
-              style={{ color: "var(--text-muted)" }}
+            <Menu size={18} />
+          </button>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>
+              Welcome, {user?.name?.split(" ")[0]} 👋
+            </p>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>ID: {user?.studentId}</p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle />
+            <Link
+              to="/student/support"
+              className="flex items-center justify-center w-8 h-8 rounded-lg border transition-all"
+              style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+              title="Support"
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.color = "var(--accent)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)";  e.currentTarget.style.color = "var(--text-muted)"; }}
             >
-              <Menu size={18} />
-            </button>
+              <Bell size={15} />
+            </Link>
+          </div>
+        </header>
 
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate" style={{ color: "var(--text)" }}>
-                Welcome, {session?.name?.split(" ")[0]} 👋
-              </p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>ID: {session?.studentId}</p>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <ThemeToggle />
-              <Link
-                to="/student/support"
-                className="flex items-center justify-center w-8 h-8 rounded-lg border transition-all"
-                style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
-                title="Support"
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.color = "var(--accent)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)";  e.currentTarget.style.color = "var(--text-muted)"; }}
-              >
-                <Bell size={15} />
-              </Link>
-            </div>
-          </header>
-
-          {/* Page content */}
-          <main className="flex-1 overflow-y-auto p-5 lg:p-7">
-            <Outlet />
-          </main>
-        </div>
+        {/* Page content */}
+        <main className="flex-1 overflow-y-auto p-5 lg:p-7">
+          <Outlet />
+        </main>
       </div>
-    </StudentGuard>
+    </div>
   );
 }
 

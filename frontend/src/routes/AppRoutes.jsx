@@ -41,7 +41,7 @@ import StudentCertificates from "../pages/student/Certificates";
 import StudentProfile     from "../pages/student/Profile";
 import Support            from "../pages/student/Support";
 
-// Auth pages — unified login handles both student and admin
+// Auth — unified login for all roles
 import Login    from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import { Navigate } from "react-router-dom";

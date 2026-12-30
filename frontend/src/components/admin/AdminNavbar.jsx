@@ -1,14 +1,26 @@
 /**
  * AdminNavbar.jsx — Top bar: hamburger | page title | search | bell | profile
- * Props: title, onToggleSidebar, onToggleMobile
+ * Props: title, user, onToggleSidebar, onToggleMobile
  */
 import { useState } from "react";
 import { Menu, Search, Bell, ChevronDown, LogOut, User, Settings } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { logoutApi } from "../../hooks/useAuth";
 
-export default function AdminNavbar({ title = "Dashboard", onToggleSidebar, onToggleMobile }) {
+export default function AdminNavbar({ title = "Dashboard", user, onToggleSidebar, onToggleMobile }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchVal,   setSearchVal]   = useState("");
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    setProfileOpen(false);
+    await logoutApi();
+    navigate("/login");
+  };
+
+  const displayName   = user?.name  || "Admin";
+  const displayEmail  = user?.email || "";
+  const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
     <header
@@ -92,9 +104,9 @@ export default function AdminNavbar({ title = "Dashboard", onToggleSidebar, onTo
             className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold font-heading"
             style={{ background: "var(--primary)" }}
           >
-            A
+            {displayInitial}
           </div>
-          <span className="text-xs font-medium text-white hidden sm:block">Admin</span>
+          <span className="text-xs font-medium text-white hidden sm:block">{displayName}</span>
           <ChevronDown size={13} className={`transition-transform duration-200 hidden sm:block ${profileOpen ? "rotate-180" : ""}`} />
         </button>
 
@@ -104,8 +116,8 @@ export default function AdminNavbar({ title = "Dashboard", onToggleSidebar, onTo
             style={{ background: "var(--surface-dropdown)", borderColor: "var(--border)" }}
           >
             <div className="px-4 py-2 border-b" style={{ borderColor: "var(--border)" }}>
-              <p className="text-xs font-semibold text-white">Admin User</p>
-              <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>admin@growmorex.in</p>
+              <p className="text-xs font-semibold text-white">{displayName}</p>
+              <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>{displayEmail}</p>
             </div>
             {[
               { icon: User,     label: "Profile",  path: "/admin/settings" },
@@ -124,14 +136,15 @@ export default function AdminNavbar({ title = "Dashboard", onToggleSidebar, onTo
               </Link>
             ))}
             <div className="border-t mt-1" style={{ borderColor: "var(--border)" }}>
-              <Link
-                to="/admin/login"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors"
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm w-full transition-colors"
                 style={{ color: "var(--error)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(248,113,113,0.08)")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "")}
               >
                 <LogOut size={14} /> Log Out
-              </Link>
+              </button>
             </div>
           </div>
         )}

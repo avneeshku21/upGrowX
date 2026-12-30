@@ -1,13 +1,16 @@
-﻿/**
- * AdminLayout.jsx — Wraps all /admin/* pages with sidebar + navbar.
- * Sidebar collapses on desktop, becomes a drawer on mobile.
+/**
+ * AdminLayout.jsx � Wraps all /admin/* pages with sidebar + navbar.
+ * Verifies the JWT cookie via /api/auth/me on mount.
+ * Allowed roles: superadmin, admin, it-team
  */
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminNavbar  from "../components/admin/AdminNavbar";
+import { useAuthGuard } from "../hooks/useAuth";
 
-// Map route paths to human-readable page titles
+const ADMIN_ROLES = ["superadmin", "admin", "it-team"];
+
 const PAGE_TITLES = {
   "/admin/dashboard":    "Dashboard Overview",
   "/admin/students":     "Student Management",
@@ -27,37 +30,43 @@ const PAGE_TITLES = {
 };
 
 export default function AdminLayout() {
-  const [collapsed,   setCollapsed]   = useState(false);
-  const [mobileOpen,  setMobileOpen]  = useState(false);
+  const [collapsed,  setCollapsed]  = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate     = useNavigate();
+  const title        = PAGE_TITLES[pathname] || "Admin";
 
-  const title = PAGE_TITLES[pathname] || "Admin";
+  const { user, loading, authorized } = useAuthGuard(ADMIN_ROLES);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--bg)" }}>
+        <div className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "var(--primary)", borderTopColor: "transparent" }} />
+      </div>
+    );
+  }
+
+  if (!authorized) {
+    navigate("/login", { replace: true });
+    return null;
+  }
 
   return (
-    <div
-      className="flex h-screen overflow-hidden"
-      style={{ background: "var(--bg)" }}
-    >
+    <div className="flex h-screen overflow-hidden" style={{ background: "var(--bg)" }}>
       <AdminSidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
         mobileOpen={mobileOpen}
         closeMobile={() => setMobileOpen(false)}
       />
-
-      {/* Main content area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <AdminNavbar
           title={title}
+          user={user}
           onToggleSidebar={() => setCollapsed((p) => !p)}
           onToggleMobile={() => setMobileOpen((p) => !p)}
         />
-
-        {/* Page content */}
-        <main
-          className="flex-1 overflow-y-auto p-5 lg:p-7"
-          style={{ background: "var(--bg)" }}
-        >
+        <main className="flex-1 overflow-y-auto p-5 lg:p-7" style={{ background: "var(--bg)" }}>
           <Outlet />
         </main>
       </div>

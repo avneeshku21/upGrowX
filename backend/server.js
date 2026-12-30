@@ -8,6 +8,9 @@ const cookieParser = require("cookie-parser");
 const connectDB      = require("./config/db");
 const errorHandler   = require("./middleware/errorHandler");
 
+// Unified auth
+const auth = require("./routes/auth");
+
 // Admin routes
 const adminAuth         = require("./routes/admin/auth");
 const adminStudents     = require("./routes/admin/students");
@@ -40,6 +43,9 @@ app.use(express.json());
 app.use(cookieParser());
 
 // ── Routes ──────────────────────────────────────────────────────────
+
+// Unified auth (all roles)
+app.use("/api/auth", auth);
 
 // Admin
 app.use("/api/admin/auth",         adminAuth);
