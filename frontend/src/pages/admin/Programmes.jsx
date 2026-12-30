@@ -404,9 +404,9 @@ export default function AdminProgrammes() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="font-heading font-semibold text-white text-xl">Internship & Summer Training</h2>
+          <h2 className="font-heading font-semibold text-white text-xl">Manage Programmes</h2>
           <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
-            {programmes.length} programme{programmes.length !== 1 ? "s" : ""}
+            {filtered.length}{filtered.length !== programmes.length ? ` of ${programmes.length}` : ""} programme{filtered.length !== 1 ? "s" : ""}
             {!isSuperAdmin && " — read-only (IT Team)"}
           </p>
         </div>
@@ -425,7 +425,8 @@ export default function AdminProgrammes() {
             className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border"
             style={{ background: "rgba(255,255,255,0.04)", borderColor: "var(--border)", color: "var(--text)" }} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium shrink-0" style={{ color: "var(--text-muted)" }}>Type:</span>
           {["All", "Internship", "Summer Training"].map((t) => (
             <button key={t} onClick={() => setTypeFilter(t)}
               className="px-3 py-1.5 text-xs rounded-full border transition-all"
@@ -434,6 +435,7 @@ export default function AdminProgrammes() {
               {t}
             </button>
           ))}
+          <span className="text-xs font-medium shrink-0 ml-2" style={{ color: "var(--text-muted)" }}>Status:</span>
           {["All", "Draft", "Open", "Closed"].map((s) => (
             <button key={s + "s"} onClick={() => setStatusFilter(s)}
               className="px-3 py-1.5 text-xs rounded-full border transition-all"

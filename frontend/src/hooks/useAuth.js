@@ -9,14 +9,26 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 
-const SESSION_KEY = "gm-auth-user";
+const SESSION_KEY    = "gm-auth-user";
+const LEGACY_ROLE_KEY = "gm-admin-role"; // kept for backward-compat with legacy stores
 
 /* ── Storage helpers ─────────────────────────────────────────────── */
 export function getStoredUser() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; }
 }
-function storeUser(data) { localStorage.setItem(SESSION_KEY, JSON.stringify(data)); }
-export function clearStoredUser() { localStorage.removeItem(SESSION_KEY); }
+function storeUser(data) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  // Keep legacy key in sync so all existing stores (useProgrammesStore, etc.) work
+  if (data?.role && data.role !== "student") {
+    localStorage.setItem(LEGACY_ROLE_KEY, data.role);
+  } else {
+    localStorage.removeItem(LEGACY_ROLE_KEY);
+  }
+}
+export function clearStoredUser() {
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(LEGACY_ROLE_KEY);
+}
 
 /* ── API helpers ─────────────────────────────────────────────────── */
 
