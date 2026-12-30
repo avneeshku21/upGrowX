@@ -2,6 +2,17 @@
 
 const FeeRecord = require("../../models/FeeRecord");
 
+// GET /api/admin/fees — list all fee records
+async function list(req, res, next) {
+  try {
+    const records = await FeeRecord.find()
+      .populate("studentId", "name studentId email")
+      .populate("programmeId", "title")
+      .sort({ createdAt: -1 });
+    res.json(records);
+  } catch (err) { next(err); }
+}
+
 async function getByStudent(req, res, next) {
   try {
     const record = await FeeRecord.findOne({ studentId: req.params.studentId })
@@ -28,4 +39,5 @@ async function addPayment(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { getByStudent, create, addPayment };
+module.exports = { list, getByStudent, create, addPayment };
+

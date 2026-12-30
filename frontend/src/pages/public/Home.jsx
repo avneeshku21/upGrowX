@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Home.jsx — dark SaaS landing page.
  */
 import { useEffect, useRef, useState, useMemo } from "react";
@@ -202,7 +202,7 @@ function _LegacyHeroSection() {
 
           {/* Trust line */}
           <p className="text-xs" style={{ color: "var(--hero-muted)", opacity: 0.7 }}>
-            Practical learning &nbsp;Â·&nbsp; Real projects &nbsp;Â·&nbsp; Career-focused outcomes
+            Practical learning &nbsp;·&nbsp; Real projects &nbsp;·&nbsp; Career-focused outcomes
           </p>
 
         </div>

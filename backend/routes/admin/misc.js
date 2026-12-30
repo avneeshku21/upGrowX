@@ -12,12 +12,15 @@ const annCtrl     = require("../../controllers/admin/announcementsController");
 const sessCtrl    = require("../../controllers/admin/mentorSessionsController");
 const contentCtrl = require("../../controllers/admin/siteContentController");
 const dashCtrl    = require("../../controllers/admin/dashboardController");
+const rptCtrl     = require("../../controllers/admin/reportsController");
 
 router.use(protect);
 
 // Dashboard
-router.get("/dashboard/stats",         staffOnly, dashCtrl.stats);
-router.get("/dashboard/monthly-trend", staffOnly, dashCtrl.monthlyTrend);
+router.get("/dashboard/stats",          staffOnly, dashCtrl.stats);
+router.get("/dashboard/monthly-trend",  staffOnly, dashCtrl.monthlyTrend);
+router.get("/dashboard/activity",       staffOnly, dashCtrl.recentActivity);
+router.get("/dashboard/pending",        staffOnly, dashCtrl.pendingActions);
 
 // Attendance
 router.get  ("/attendance",        staffOnly, attendCtrl.list);
@@ -25,9 +28,13 @@ router.post ("/attendance",        adminOnly, attendCtrl.mark);
 router.patch("/attendance/:id",    adminOnly, attendCtrl.update);
 
 // Fees
-router.get  ("/fees/student/:studentId", staffOnly, feeCtrl.getByStudent);
-router.post ("/fees",                    adminOnly, feeCtrl.create);
-router.patch("/fees/:id/payment",        adminOnly, feeCtrl.addPayment);
+router.get  ("/fees",                        staffOnly, feeCtrl.list);
+router.get  ("/fees/student/:studentId",     staffOnly, feeCtrl.getByStudent);
+router.post ("/fees",                        adminOnly, feeCtrl.create);
+router.patch("/fees/:id/payment",            adminOnly, feeCtrl.addPayment);
+
+// Reports
+router.get  ("/reports/summary",             staffOnly, rptCtrl.summary);
 
 // Certificates
 router.get  ("/certificates",          staffOnly, certCtrl.list);
