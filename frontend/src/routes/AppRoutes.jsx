@@ -41,12 +41,10 @@ import StudentCertificates from "../pages/student/Certificates";
 import StudentProfile     from "../pages/student/Profile";
 import Support            from "../pages/student/Support";
 
-// Auth pages (student)
+// Auth pages — unified login handles both student and admin
 import Login    from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
-
-// Admin auth (separate)
-import AdminLogin from "../pages/admin/AdminLogin";
+import { Navigate } from "react-router-dom";
 
 // Admin dashboard pages
 import Dashboard     from "../pages/admin/Dashboard";
@@ -106,8 +104,8 @@ export default function AppRoutes() {
         <Route index               element={<StudentDashboard />}   />
       </Route>
 
-      {/* ── Admin login (no sidebar) ── */}
-      <Route path="/admin/login" element={<AdminLogin />} />
+      {/* ── Admin login — redirects to unified /login?tab=admin ── */}
+      <Route path="/admin/login" element={<Navigate to="/login?tab=admin" replace />} />
 
       {/* ── Admin dashboard (AdminLayout: sidebar + navbar) ── */}
       <Route path="/admin" element={<AdminLayout />}>
