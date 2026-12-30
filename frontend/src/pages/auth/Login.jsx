@@ -114,8 +114,20 @@ export default function Login() {
       }
       redirect(role);
     } catch (err) {
-      const msg = err?.response?.data?.message || "Incorrect login details";
-      setError(msg);
+      const status = err?.response?.status;
+      if (status === 401) {
+        setError("Incorrect login details.");
+      } else if (status === 429) {
+        setError(err?.response?.data?.message || "Too many failed attempts. Try again later.");
+      } else if (status === 404) {
+        setError("Login service not found. Make sure the backend server is running.");
+      } else if (status >= 500) {
+        setError("Server error. Please try again in a moment.");
+      } else if (!status) {
+        setError("Cannot reach server. Check that the backend is running on port 5000.");
+      } else {
+        setError("Incorrect login details.");
+      }
     } finally {
       setLoading(false);
     }
