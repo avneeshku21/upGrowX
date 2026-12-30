@@ -8,8 +8,8 @@ import { Plus, Copy, Trash2, Eye, EyeOff, Save, ChevronDown, ChevronUp,
   ArrowUp, ArrowDown, X, Edit2, ExternalLink } from "lucide-react";
 import Modal              from "../../components/admin/Modal";
 import ConfirmationDialog from "../../components/admin/ConfirmationDialog";
-import { useProgrammeStore, DEFAULT_TRACK_FEATURES, computeBatchStatus }
-  from "../../hooks/useProgrammeStore";
+import { DEFAULT_TRACK_FEATURES } from "../../hooks/useProgrammeStore";
+import { useProgrammeContentStore } from "../../hooks/useProgrammeContentStore";
 
 function uid(){return "t_"+Math.random().toString(36).slice(2,10);}
 
@@ -70,7 +70,7 @@ function PlansEd({tracks=[],onChange}){
   </div>);
 }
 
-function ProgrammeEditor({prog,isSuperAdmin,trainingTypes,applications,onSave,closeProg,openProg}){
+function ProgrammeEditor({prog,isSuperAdmin,computeStatus,trainingTypes,applications,onSave,closeProg,openProg}){
   const[form,setForm]=useState(()=>JSON.parse(JSON.stringify(prog)));
   const[saved,setSaved]=useState(false);
   const[openErr,setOpenErr]=useState("");
@@ -78,8 +78,8 @@ function ProgrammeEditor({prog,isSuperAdmin,trainingTypes,applications,onSave,cl
   const chS=(k,v)=>setForm(p=>({...p,stipend:{...(p.stipend||{}), [k]:v}}));
   const chF=(k,v)=>setForm(p=>({...p,programmeFee:{...(p.programmeFee||{}), [k]:v}}));
   const chB=(k,v)=>setForm(p=>({...p,applyBox:{...(p.applyBox||{}), [k]:v}}));
-  const readOnly=!isWriter;
-  const status=computeBatchStatus(prog,applications);
+  const readOnly=!isSuperAdmin;
+  const status=computeStatus(prog,applications);
   const handleSave=()=>{onSave(form);setSaved(true);setTimeout(()=>setSaved(false),2000);};
   const handleClose=()=>closeProg(prog.id);
   const handleOpen=()=>{const r=openProg(prog.id);if(r&&!r.success)setOpenErr(r.error||"Cannot reopen.");else setOpenErr("");};
@@ -94,7 +94,7 @@ function ProgrammeEditor({prog,isSuperAdmin,trainingTypes,applications,onSave,cl
         <div className="flex items-center gap-2 mt-0.5"><span className="text-xs" style={{color:"var(--text-muted)"}}>Status:</span><span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{background:sc.bg,color:sc.color}}>{status}</span></div>
       </div>
       <div className="flex gap-2 flex-wrap">
-        <Link to={/programmes/} target="_blank" className="btn-secondary text-xs gap-1.5"><ExternalLink size={12}/>Preview</Link>
+        <Link to={"/programmes/"+prog.id} target="_blank" className="btn-secondary text-xs gap-1.5"><ExternalLink size={12}/>Preview</Link>
         {!readOnly&&(<>
           {status!=="Closed"&&prog.published&&<button onClick={handleClose} className="text-xs px-3 py-1.5 rounded-lg border" style={{color:"var(--error)",borderColor:"var(--error)50",background:"rgba(248,113,113,0.08)"}}>Close Programme</button>}
           {status==="Closed"&&prog.published&&<button onClick={handleOpen} className="text-xs px-3 py-1.5 rounded-lg border" style={{color:"#22C55E",borderColor:"#22C55E50",background:"rgba(34,197,94,0.08)"}}>Reopen</button>}
@@ -188,7 +188,10 @@ function CategoriesTab({trainingTypes,isSuperAdmin,addType,updateType,deleteType
 }
 
 export default function ProgrammeContent(){
-  const{programmes,applications,types:trainingTypes,isWriter,isSuperAdmin,addProgramme,updateProgramme,deleteProgramme,duplicateProgramme,addBatch,addType,updateType,deleteType,moveType}=useProgrammeStore();
+  const{programmes,applications,trainingTypes,isSuperAdmin,computeStatus,
+    addProgramme,updateProgramme,deleteProgramme,duplicateProgramme,
+    togglePublished,closeProgramme,openProgramme,
+    addType,updateType,deleteType,moveType}=useProgrammeContentStore();
   const[selected,setSelected]=useState(programmes[0]?.id||null);
   const[confirmDel,setConfirmDel]=useState(null);
   const[activeTab,setActiveTab]=useState("programmes");
@@ -217,7 +220,7 @@ export default function ProgrammeContent(){
       </div>
       <div className="flex gap-5 items-start" style={{minHeight:"60vh"}}>
         <div className="w-56 shrink-0 flex flex-col gap-1.5">
-          {filteredProgs.map(p=>{const st=computeBatchStatus(p,applications);return(
+          {filteredProgs.map(p=>{const st=computeStatus(p,applications);return(
             <div key={p.id} onClick={()=>setSelected(p.id)} className="rounded-xl border p-3 cursor-pointer transition-all" style={{background:selected===p.id?"var(--tint-sm)":"var(--surface)",borderColor:selected===p.id?"var(--border-tint-hover)":"var(--border)"}}>
               <div className="flex items-start justify-between gap-1 mb-1">
                 <p className="text-xs font-semibold text-white leading-tight truncate">{p.title}</p>
@@ -228,7 +231,7 @@ export default function ProgrammeContent(){
                 <button title="Duplicate" onClick={e=>{e.stopPropagation();handleDup(p.id);}} className="p-1 rounded hover:bg-white/10" style={{color:"var(--text-muted)"}}><Copy size={12}/></button>
                 <button title={p.published?"Unpublish":"Publish"} onClick={e=>{e.stopPropagation();togglePublished(p.id);}} className="p-1 rounded hover:bg-white/10" style={{color:p.published?"#22C55E":"var(--text-muted)"}}>{p.published?<EyeOff size={12}/>:<Eye size={12}/>}</button>
                 <button title="Delete" onClick={e=>{e.stopPropagation();setConfirmDel(p.id);}} className="p-1 rounded hover:bg-red-500/10" style={{color:"var(--error)"}}><Trash2 size={12}/></button>
-                <Link title="Preview" to={/programmes/} target="_blank" onClick={e=>e.stopPropagation()} className="p-1 rounded hover:bg-white/10" style={{color:"var(--text-muted)"}}><ExternalLink size={12}/></Link>
+                <Link title="Preview" to={"/programmes/"+p.id} target="_blank" onClick={e=>e.stopPropagation()} className="p-1 rounded hover:bg-white/10" style={{color:"var(--text-muted)"}}><ExternalLink size={12}/></Link>
               </div>)}
             </div>
           );})}
@@ -236,7 +239,7 @@ export default function ProgrammeContent(){
         </div>
         <div className="flex-1 min-w-0 overflow-y-auto">
           {selectedProg
-            ?<ProgrammeEditor key={selectedProg.id} prog={selectedProg} isSuperAdmin={isSuperAdmin} trainingTypes={trainingTypes} applications={applications} onSave={handleSave} closeProg={closeProgramme} openProg={openProgramme}/>
+            ?<ProgrammeEditor key={selectedProg.id} prog={selectedProg} isSuperAdmin={isSuperAdmin} computeStatus={computeStatus} trainingTypes={trainingTypes} applications={applications} onSave={handleSave} closeProg={closeProgramme} openProg={openProgramme}/>
             :<div className="flex items-center justify-center h-64 rounded-[16px] border" style={{borderColor:"var(--border)",borderStyle:"dashed"}}><p className="text-sm" style={{color:"var(--text-muted)"}}>Select a programme to edit</p></div>}
         </div>
       </div>
