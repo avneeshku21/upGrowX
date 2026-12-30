@@ -1,0 +1,566 @@
+﻿/* ── Fonts ─────────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DESIGN TOKENS — dual-theme via [data-theme] attribute
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Dark theme — warm black palette */
+:root,
+[data-theme="dark"] {
+  --bg:               #171614;   /* warm black page background           */
+  --surface:          #231E19;   /* cards, navbar, inputs, dropdowns     */
+  --surface-raised:   #2E251E;   /* elevated cards / modals              */
+  --surface-dropdown: #231E19;   /* dropdown menus, select options       */
+  --surface-hover:    #2E251E;
+  --border:           #392C22;   /* borders and dividers                 */
+  --border-hover:     #4A3828;
+  --primary:          #FFA169;   /* accent as primary                    */
+  --accent:           #FFA169;   /* icons, links, active menu            */
+  --text:             #FCF7EF;   /* body text                            */
+  --text-muted:       #BDB5AA;   /* muted / secondary text               */
+  --heading:          #FCF7EF;   /* headings and highlights              */
+  --toggle-on:        #F9772B;   /* dark-mode toggle on-state            */
+  --error:            #F87171;
+
+  /* Primary button — light bg with dark text */
+  --btn-primary-bg:       #FCF7EF;
+  --btn-primary-hover-bg: #EDE8E0;
+  --btn-primary-glow:     rgba(249, 119, 43, 0.45);
+
+  /* Glass surface for orbit cards */
+  --surface-glass: rgba(35, 30, 25, 0.93);
+
+  /* Hero/CTA gradient — warm dark tones */
+  --gradient-hero: linear-gradient(
+    180deg,
+    #2E251E 0%,
+    #231E19 25%,
+    #171614 55%,
+    #1E1A16 80%,
+    #2A2118 100%
+  );
+
+  /* Small badge */
+  --gradient-badge: linear-gradient(90deg, #F64289, #F07D5A, #E8B52A);
+
+  /* Accent tint variables — theme-aware opacity fills */
+  --tint-xs:           rgba(255,161,105,0.08);
+  --tint-sm:           rgba(255,161,105,0.12);
+  --tint-md:           rgba(255,161,105,0.18);
+  --tint-lg:           rgba(255,161,105,0.28);
+  --tint-xl:           rgba(255,161,105,0.38);
+  --border-tint:       rgba(255,161,105,0.22);
+  --border-tint-hover: rgba(255,161,105,0.42);
+  --shadow-accent:     rgba(255,161,105,0.08);
+}
+
+/* Light theme */
+[data-theme="light"] {
+  --bg:               #F5F4FF;
+  --surface:          #FFFFFF;
+  --surface-raised:   #EDEAFF;
+  --surface-dropdown: #FFFFFF;
+  --surface-hover:    rgba(85, 65, 248, 0.04);
+  --border:           rgba(85, 65, 248, 0.14);
+  --border-hover:     rgba(85, 65, 248, 0.28);
+  --primary:          #5541F8;
+  --accent:           #4433E5;   /* slightly darker — 5.1:1 on white        */
+  --text:             #0F0E1A;
+  --text-muted:       #5A5873;   /* 5.6:1 on --bg, 7.1:1 on --surface       */
+  --heading:          #0F0E1A;
+  --toggle-on:        #5541F8;
+  --error:            #C62828;   /* 6.1:1 on white                          */
+
+  --btn-primary-bg:       #5541F8;
+  --btn-primary-hover-bg: #6b59ff;
+  --btn-primary-glow:     rgba(85, 65, 248, 0.45);
+  --surface-glass:    rgba(255, 255, 255, 0.92);
+
+  --gradient-hero: linear-gradient(
+    180deg,
+    #5541F8 0%,
+    #3D2FCC 20%,
+    #2516A0 55%,
+    #3020BE 80%,
+    #4835E8 100%
+  );
+
+  --gradient-badge: linear-gradient(90deg, #F64289, #F07D5A, #E8B52A);
+
+  /* Accent tint variables — light-mode purple tints */
+  --tint-xs:           rgba(85,65,248,0.08);
+  --tint-sm:           rgba(85,65,248,0.12);
+  --tint-md:           rgba(85,65,248,0.18);
+  --tint-lg:           rgba(85,65,248,0.28);
+  --tint-xl:           rgba(85,65,248,0.38);
+  --border-tint:       rgba(123,108,246,0.25);
+  --border-tint-hover: rgba(123,108,246,0.42);
+  --shadow-accent:     rgba(85,65,248,0.08);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   BASE
+   ══════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Smooth 0.3 s colour transitions on theme switch */
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+  }
+
+  *, ::before, ::after {
+    box-sizing: border-box;
+  }
+
+  /* Scrollbar — adapts per theme */
+  ::-webkit-scrollbar              { width: 5px; }
+  ::-webkit-scrollbar-track        { background: var(--bg); }
+  ::-webkit-scrollbar-thumb        { background: rgba(85, 65, 248, 0.25); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover  { background: rgba(85, 65, 248, 0.45); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   COMPONENT CLASSES
+   ══════════════════════════════════════════════════════════════════════════ */
+@layer components {
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
+           text-sm font-medium text-white rounded-lg
+           transition-all duration-200
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+    background: var(--btn-primary-bg);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--btn-primary-hover-bg);
+    box-shadow: 0 0 24px var(--btn-primary-glow);
+  }
+
+  /* Secondary / outlined button */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
+           text-sm font-medium rounded-lg border
+           transition-all duration-200
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+           active:scale-[0.98];
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Ghost text button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2
+           text-sm font-medium transition-colors duration-200;
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* Form input */
+  .input-field {
+    @apply w-full px-4 py-3 text-sm rounded-lg border transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-brand-primary/40 focus:border-brand-primary/50;
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .input-field::placeholder { color: var(--text-muted); }
+
+  /* Section container — 1200px max */
+  .section-container {
+    @apply max-w-container mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Section vertical padding */
+  .section-padding {
+    @apply py-14 lg:py-24;
+  }
+
+  /* Surface card */
+  .card {
+    @apply rounded-[16px] border p-6 transition-all duration-200;
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+  }
+
+  /* Gradient "New" badge */
+  .badge-gradient {
+    @apply px-3 py-0.5 rounded-full text-xs font-semibold;
+    background: var(--gradient-badge);
+    color: #0E062D;
+  }
+
+  /* Section divider */
+  .divider {
+    border-color: var(--border);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO SECTION — keyframes & component classes
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Student gentle float */
+@keyframes heroStudentFloat {
+  0%, 100% { transform: translateY(0px);   }
+  50%       { transform: translateY(-15px); }
+}
+
+/* Animated underline on the highlight phrase */
+@keyframes heroUnderlineIn {
+  from { width: 0;    opacity: 0; }
+  to   { width: 100%; opacity: 1; }
+}
+
+/* Pulsing glow on the CTA button */
+@keyframes heroButtonGlow {
+  0%, 100% { box-shadow: 0 0 10px 2px var(--btn-primary-glow, rgba(85,65,248,0.22)), 0 4px 16px var(--btn-primary-glow, rgba(85,65,248,0.15)); }
+  50%       { box-shadow: 0 0 26px 9px var(--btn-primary-glow, rgba(85,65,248,0.52)), 0 8px 28px var(--btn-primary-glow, rgba(85,65,248,0.38)); }
+}
+
+/* Italic serif highlight with animated underline */
+.hero-highlight-em {
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+  position: relative;
+  display: inline;
+  color: var(--hero-accent);
+}
+.hero-highlight-em::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--hero-accent);
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-highlight-em::after { animation: heroUnderlineIn 0.8s ease 1.4s forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-highlight-em::after { width: 100%; opacity: 1; }
+}
+
+/* CTA button — pulsing glow + hover lift */
+.hero-cta-btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform, box-shadow;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cta-btn { animation: heroButtonGlow 2.8s ease-in-out infinite; }
+}
+.hero-cta-btn:hover {
+  transform: translateY(-3px) scale(1.02) !important;
+  animation-play-state: paused;
+  box-shadow: 0 10px 36px var(--btn-primary-glow, rgba(85,65,248,0.65)) !important;
+}
+
+/* Student container — responsive sizes */
+.hero-student-wrap {
+  position:    absolute;
+  left:        50%;
+  /* Centre horizontally without transform (transform on this element would
+     conflict with the float animation applied to the child) */
+  margin-left: -140px;   /* half of 280 px width */
+  bottom:      0;        /* flush with orbit-container bottom */
+  width:       280px;
+  height:      380px;    /* 380 px desktop as requested */
+  z-index:     5;        /* between back-cards (2) and front-cards (8) */
+}
+@media (max-width: 639px) {
+  .hero-student-wrap {
+    width:       190px;
+    height:      260px;  /* 260 px mobile as requested */
+    margin-left: -95px;  /* half of 190 px */
+  }
+}
+
+/* Inner float div */
+.hero-student-float {
+  position: relative;
+  width:    100%;
+  height:   100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-student-float { animation: heroStudentFloat 4.5s ease-in-out infinite; }
+}
+
+/* Student images — opacity-only crossfade, no transform */
+.hero-student-img {
+  position:        absolute;
+  bottom:          0;
+  left:            0;
+  width:           100%;
+  height:          100%;
+  object-fit:      contain;
+  object-position: bottom center;
+  user-select:     none;
+  -webkit-user-drag: none;
+  /* 1 s opacity-only transition; no transform so float is unaffected */
+  transition: opacity 1s ease;
+}
+.hero-student-img.hs-visible { opacity: 1; }
+.hero-student-img.hs-hidden  { opacity: 0; }
+
+/* ── Orbit card — size + responsive ──────────────────────────────────── */
+.hero-orbit-card {
+  /* Layout */
+  display:       flex;
+  align-items:   center;
+  gap:           11px;
+  padding:       11px 18px 11px 13px;
+  white-space:   nowrap;
+  /* Visual — uses CSS variables so the card adapts to the active theme */
+  border-radius: 16px;
+  background:    var(--surface-glass, rgba(14,13,26,0.94));
+  border:        1px solid var(--border);
+  box-shadow:    0 6px 28px rgba(0,0,0,0.45),
+                 inset 0 1px 0 rgba(255,255,255,0.05);
+  transition:    opacity 0.25s ease,
+                 background-color 0.3s ease,
+                 border-color     0.3s ease;
+}
+
+.hero-orbit-icon {
+  width:            44px;
+  height:           44px;
+  border-radius:    10px;
+  flex-shrink:      0;
+  display:          flex;
+  align-items:      center;
+  justify-content:  center;
+  background:       var(--border-tint);
+}
+
+.hero-orbit-svg {
+  width:  20px;
+  height: 20px;
+  color:  var(--accent);
+  flex-shrink: 0;
+}
+
+.hero-orbit-label {
+  font-size:   14px;
+  font-weight: 700;
+  color:       #ffffff;
+  line-height: 1.25;
+  margin:      0;
+  letter-spacing: -0.01em;
+}
+
+.hero-orbit-sub {
+  font-size:   12px;
+  color:       var(--text-muted);
+  line-height: 1.3;
+  margin:      0 0 0 0;
+  margin-top:  2px;
+}
+
+/* Mobile — slightly smaller cards so they fit the narrower orbit */
+@media (max-width: 639px) {
+  .hero-orbit-card  { gap: 8px;  padding: 8px 12px 8px 9px; border-radius: 12px; }
+  .hero-orbit-icon  { width: 34px; height: 34px; border-radius: 8px; }
+  .hero-orbit-svg   { width: 15px; height: 15px; }
+  .hero-orbit-label { font-size: 11px; }
+  .hero-orbit-sub   { font-size: 10px; }
+}
+
+/* Orbit / illustration container — responsive height */
+.hero-orbit-container {
+  position:  relative;
+  width:     100%;
+  max-width: 640px;
+  height:    500px;      /* desktop: student 380 + ~120 above head for cards */
+  isolation: isolate;    /* self-contained stacking context */
+  overflow:  hidden;     /* clip cards at orbit edges */
+}
+@media (max-width: 639px) {
+  .hero-orbit-container {
+    height: 380px;       /* mobile: student 260 + ~120 above */
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO INTERNSHIP — floating card animation (sidebar-style variant)
+   ══════════════════════════════════════════════════════════════════════════ */
+@keyframes heroFloat {
+  0%,  100% { transform: translateY(0px); }
+  50%        { transform: translateY(-8px); }
+}
+
+@keyframes heroFloatCenter {
+  0%,  100% { transform: translateX(-50%) translateY(0px); }
+  50%        { transform: translateX(-50%) translateY(-8px); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ACCESSIBILITY — reduced motion
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1      !important;
+    transition-duration:       0.01ms !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LIGHT THEME — text-white visibility fix
+   Override Tailwind's hard-coded white for semantic content elements that
+   render on theme-adaptive (light) backgrounds.
+   .always-dark  → section permanently on a dark bg (hero, gradient CTA)
+   .on-primary   → element sits on var(--primary); must stay white
+   ══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="light"] h1.text-white,
+[data-theme="light"] h2.text-white,
+[data-theme="light"] h3.text-white,
+[data-theme="light"] h4.text-white,
+[data-theme="light"] h5.text-white,
+[data-theme="light"] h6.text-white,
+[data-theme="light"] p.text-white,
+[data-theme="light"] label.text-white,
+[data-theme="light"] span.text-white,
+[data-theme="light"] strong.text-white,
+[data-theme="light"] td.text-white,
+[data-theme="light"] dd.text-white,
+[data-theme="light"] li.text-white { color: var(--text) !important; }
+
+/* Re-allow white for text-white elements inside permanently-dark sections.
+   Uses higher specificity (.always-dark + element + .text-white = 0,3,1)
+   to beat the override rule above (0,2,1). Explicitly sets white — not
+   `inherit` which would resolve to the body's dark color in light mode.  */
+[data-theme="light"] .always-dark h1.text-white,
+[data-theme="light"] .always-dark h2.text-white,
+[data-theme="light"] .always-dark h3.text-white,
+[data-theme="light"] .always-dark h4.text-white,
+[data-theme="light"] .always-dark h5.text-white,
+[data-theme="light"] .always-dark h6.text-white,
+[data-theme="light"] .always-dark p.text-white,
+[data-theme="light"] .always-dark label.text-white,
+[data-theme="light"] .always-dark span.text-white,
+[data-theme="light"] .always-dark strong.text-white,
+[data-theme="light"] .always-dark td.text-white,
+[data-theme="light"] .always-dark dd.text-white,
+[data-theme="light"] .always-dark li.text-white { color: white !important; }
+
+/* Navbar link hover — theme-aware */
+[data-theme="dark"]  .nav-link:hover { color: white !important; }
+[data-theme="light"] .nav-link:hover { color: var(--text) !important; font-weight: 600; }
+
+/* Base color for always-dark sections — ensures `inherit` resolves to white */
+[data-theme="light"] .always-dark { color: white; }
+
+/* Logo badges and other on-primary surfaces stay white */
+[data-theme="light"] .on-primary { color: white !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THEME-AWARE COMPUTED TOKENS
+   ══════════════════════════════════════════════════════════════════════════ */
+:root,
+[data-theme="dark"] {
+  --gradient-tagline: linear-gradient(90deg, #FCF7EF 0%, #FFA169 40%, #22C55E 70%, #FCF7EF 100%);
+  --bg-subtle:        rgba(255,161,105,0.08);
+  /* Hero section — always on dark bg, warm palette */
+  --hero-accent:        #FFA169;
+  --hero-muted:         rgba(252, 247, 239, 0.78);
+  --hero-badge-bg:      rgba(255,161,105,0.18);
+  --hero-badge-border:  rgba(255,161,105,0.35);
+  --hero-badge-color:   #FFA169;
+  /* Navbar — warm dark glass */
+  --navbar-bg:          rgba(23, 22, 20, 0.88);
+  --navbar-mobile-bg:   rgba(23, 22, 20, 0.99);
+  --nav-logo-text:      white;
+}
+
+[data-theme="light"] {
+  --gradient-tagline: linear-gradient(90deg, #0F0E1A 0%, #4433E5 45%, #22C55E 75%, #0F0E1A 100%);
+  --bg-subtle:        rgba(85, 65, 248, 0.07);
+  /* Hero section — still on dark bg; needs lighter purple for contrast */
+  --hero-accent:        #A592FF;
+  --hero-muted:         rgba(255, 255, 255, 0.72);
+  --hero-badge-bg:      rgba(165, 146, 255, 0.22);
+  --hero-badge-border:  rgba(165, 146, 255, 0.45);
+  --hero-badge-color:   #BEB0FF;
+  /* Navbar — light glass on light pages */
+  --navbar-bg:          rgba(255, 255, 255, 0.92);
+  --navbar-mobile-bg:   rgba(248, 247, 255, 0.99);
+  --nav-logo-text:      var(--text);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DARK-MODE COMPONENT OVERRIDES
+   Override component classes with plum-purple-specific styles.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Primary button — light bg with dark text in dark mode */
+[data-theme="dark"] .btn-primary {
+  background: var(--btn-primary-bg);
+  color: #171614;
+}
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: var(--btn-primary-hover-bg);
+  box-shadow: 0 0 24px var(--btn-primary-glow);
+}
+
+/* Headings — soft lavender in dark mode for all heading levels */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 {
+  color: var(--heading);
+}
+/* Preserve explicit overrides: white text in always-dark hero sections */
+[data-theme="dark"] .always-dark h1,
+[data-theme="dark"] .always-dark h2,
+[data-theme="dark"] .always-dark h3,
+[data-theme="dark"] .always-dark h4,
+[data-theme="dark"] .always-dark h5,
+[data-theme="dark"] .always-dark h6 {
+  color: #ffffff;
+}
+
+/* Scrollbar — warm tones in dark mode */
+[data-theme="dark"] ::-webkit-scrollbar-track { background: var(--bg); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255,161,105,0.25); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255,161,105,0.45); }
+
+/* Smooth surface/border transitions for all layout elements */
+nav, header, footer, main, aside,
+.card, .btn-primary, .btn-secondary, .input-field {
+  transition:
+    background-color 0.3s ease,
+    border-color     0.3s ease,
+    color            0.3s ease,
+    box-shadow       0.3s ease;
+}

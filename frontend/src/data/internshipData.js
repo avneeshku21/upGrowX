@@ -1,0 +1,246 @@
+/**
+ * internshipData.js
+ * Seed data for the new Internship / Summer Training feature.
+ * Schema is richer than the legacy programmes.js entries.
+ * This data is loaded into localStorage on first use.
+ */
+
+export const DEFAULT_SELECTION_STEPS = [
+  "Apply",
+  "Under Review",
+  "Shortlisted",
+  "Interview",
+  "Selected",
+];
+
+/** @returns {string} simple UUID-like id */
+export function makeId() {
+  return "prog_" + Math.random().toString(36).slice(2, 11);
+}
+
+export const seedProgrammes = [
+  {
+    id: "prog_summer2025",
+    type: "Summer Training",
+    title: "Summer Training in Web Development",
+    organisation: "GrowMoreX",
+    orgLogo: null,
+    orgDescription:
+      "GrowMoreX is an education and skill development organisation focused on bridging the gap between academic learning and real-world industry requirements through structured internship programmes and practical training.",
+    description:
+      "A 6-week intensive summer training programme covering full-stack web development fundamentals. Participants will build a complete project, receive mentorship from industry professionals, and earn a verifiable completion certificate.",
+    mode: "Hybrid",
+    location: "New Delhi, India",
+    department: "Software Development",
+    duration: "6 Weeks",
+    startDate: "2025-05-19",
+    applicationDeadline: "2025-05-10",
+    postedAt: "2025-04-01",
+    seats: 30,
+    stipend: { type: "unpaid" },
+    fee: { type: "paid", amount: "₹4,500" },
+    credits: "6 academic credits (subject to university approval)",
+    responsibilities: [
+      "Learn HTML, CSS, and responsive design fundamentals",
+      "Build interactive UI components using JavaScript and React",
+      "Develop RESTful APIs using Node.js and Express",
+      "Work on a guided capstone project with peer collaboration",
+      "Participate in weekly code review sessions with mentors",
+    ],
+    eligibility: [
+      "Students in 2nd year or above of B.Tech / BCA / BSc (CS / IT) or equivalent",
+      "Basic understanding of computers and internet is required",
+      "No prior programming experience necessary — beginners are welcome",
+      "Must be available for at least 4 hours per day during programme duration",
+    ],
+    skills: ["HTML & CSS", "JavaScript", "React.js", "Node.js", "Git", "REST APIs"],
+    benefits: [
+      "Completion certificate with a unique tamper-proof verification ID",
+      "Portfolio-ready capstone project",
+      "Mentorship from experienced developers",
+      "Letter of recommendation for top performers",
+      "Access to recorded sessions and study materials",
+    ],
+    terms: [
+      "80% attendance is mandatory to receive the completion certificate",
+      "All submitted assignments and projects must be original work",
+      "The programme fee is non-refundable after admission is confirmed",
+      "Students who do not meet performance criteria will not receive a certificate",
+    ],
+    selectionSteps: ["Apply", "Under Review", "Shortlisted", "Interview", "Selected"],
+    contactEmail: "training@growmorex.in",
+    contactPhone: "+91 98765 43210",
+    website: "https://growmorex.in",
+    status: "Open",
+    statusHistory: [
+      { status: "Open", changedBy: "superadmin", changedAt: "2025-04-01T10:00:00.000Z", reason: "Programme opened for applications" },
+    ],
+    createdBy: "superadmin",
+    createdAt: "2025-04-01T09:00:00.000Z",
+    updatedAt: "2025-04-01T09:00:00.000Z",
+  },
+  {
+    id: "prog_intern_design",
+    type: "Internship",
+    title: "UI/UX Design Internship",
+    organisation: "CreativeLab Studio",
+    orgLogo: null,
+    orgDescription:
+      "CreativeLab Studio is a design consultancy that creates digital products for startups and enterprise clients. The team works across mobile, web, and brand identity projects.",
+    description:
+      "A remote 8-week internship for aspiring UI/UX designers. Interns will work alongside senior designers on live client projects, contributing to wireframes, prototypes, and design systems.",
+    mode: "Online",
+    location: "Remote (India)",
+    department: "Design",
+    duration: "8 Weeks",
+    startDate: "2025-06-02",
+    applicationDeadline: "2025-05-20",
+    postedAt: "2025-04-15",
+    seats: 10,
+    stipend: { type: "paid", amount: "₹5,000", period: "monthly" },
+    fee: { type: "free" },
+    credits: "",
+    responsibilities: [
+      "Create wireframes and user flows for client projects",
+      "Design high-fidelity UI screens in Figma",
+      "Contribute to and maintain a shared design system",
+      "Participate in weekly design critique sessions",
+      "Present design decisions to team leads",
+    ],
+    eligibility: [
+      "Students or recent graduates with interest in UI/UX design",
+      "Basic knowledge of Figma or similar design tools preferred",
+      "Strong visual sense and attention to detail",
+      "Ability to commit a minimum of 20 hours per week",
+    ],
+    skills: ["Figma", "Wireframing", "Prototyping", "User Research", "Design Systems"],
+    benefits: [
+      "Paid internship — ₹5,000 per month",
+      "Work on real client projects",
+      "Certificate of internship completion",
+      "Mentorship from senior designers",
+      "Potential for pre-placement offer for outstanding interns",
+    ],
+    terms: [
+      "Interns must maintain confidentiality of client projects",
+      "All design work produced during the internship remains the property of CreativeLab Studio",
+      "Minimum 20 hours per week commitment is required",
+      "Internship may be terminated for consistent underperformance or misconduct",
+    ],
+    selectionSteps: ["Apply", "Under Review", "Portfolio Review", "Interview", "Selected"],
+    contactEmail: "hr@creativelab.in",
+    contactPhone: "",
+    website: "",
+    status: "Open",
+    statusHistory: [
+      { status: "Open", changedBy: "superadmin", changedAt: "2025-04-15T12:00:00.000Z", reason: "Programme opened" },
+    ],
+    createdBy: "superadmin",
+    createdAt: "2025-04-15T11:30:00.000Z",
+    updatedAt: "2025-04-15T11:30:00.000Z",
+  },
+  {
+    id: "prog_data_closed",
+    type: "Internship",
+    title: "Data Analytics Internship",
+    organisation: "Insight Analytics Pvt. Ltd.",
+    orgLogo: null,
+    orgDescription:
+      "Insight Analytics is a data consulting firm that helps businesses make sense of their data through dashboards, reports, and predictive models.",
+    description:
+      "A 10-week data analytics internship focused on real-world business data. Interns will work on data cleaning, analysis, and dashboard creation using Python, SQL, and Tableau.",
+    mode: "Offline",
+    location: "Bangalore, Karnataka",
+    department: "Data Science",
+    duration: "10 Weeks",
+    startDate: "2025-03-01",
+    applicationDeadline: "2025-02-15",
+    postedAt: "2025-01-20",
+    seats: 8,
+    stipend: { type: "paid", amount: "₹8,000", period: "monthly" },
+    fee: { type: "free" },
+    credits: "",
+    responsibilities: [
+      "Clean and preprocess raw datasets using Python and Pandas",
+      "Write SQL queries to extract business insights",
+      "Build Tableau dashboards for client reporting",
+      "Present weekly findings to the analytics team",
+    ],
+    eligibility: [
+      "Final-year or recent graduate of B.Tech, BSc, or BCA in a relevant field",
+      "Proficiency in Python and SQL is required",
+      "Knowledge of data visualisation tools is a plus",
+    ],
+    skills: ["Python", "Pandas", "SQL", "Tableau", "Excel", "Data Visualisation"],
+    benefits: [
+      "Stipend of ₹8,000 per month",
+      "Experience letter from Insight Analytics",
+      "Exposure to real client datasets",
+    ],
+    terms: [
+      "On-site attendance at the Bangalore office is mandatory",
+      "Data and business information must remain strictly confidential",
+    ],
+    selectionSteps: ["Apply", "Under Review", "Shortlisted", "Technical Test", "Selected"],
+    contactEmail: "careers@insightanalytics.in",
+    contactPhone: "+91 80 1234 5678",
+    website: "",
+    status: "Closed",
+    statusHistory: [
+      { status: "Open",   changedBy: "superadmin", changedAt: "2025-01-20T09:00:00.000Z", reason: "Programme opened" },
+      { status: "Closed", changedBy: "superadmin", changedAt: "2025-02-16T00:01:00.000Z", reason: "Application deadline passed" },
+    ],
+    createdBy: "superadmin",
+    createdAt: "2025-01-20T08:00:00.000Z",
+    updatedAt: "2025-02-16T00:01:00.000Z",
+  },
+];
+
+export const seedApplications = [
+  {
+    id: "app_001",
+    programmeId: "prog_summer2025",
+    studentName: "Rahul Sharma",
+    studentEmail: "rahul@example.com",
+    studentPhone: "+91 98765 43210",
+    college: "Delhi Technical University",
+    course: "B.Tech CSE",
+    year: "3rd Year",
+    coverLetter: "I am eager to learn web development and believe this programme will help me build practical skills.",
+    appliedAt: "2025-04-05T10:00:00.000Z",
+    currentStep: "Shortlisted",
+    stepUpdatedAt: "2025-04-10T14:00:00.000Z",
+    stepUpdatedBy: "superadmin",
+  },
+  {
+    id: "app_002",
+    programmeId: "prog_summer2025",
+    studentName: "Priya Verma",
+    studentEmail: "priya@example.com",
+    studentPhone: "+91 87654 32109",
+    college: "Amity University",
+    course: "BCA",
+    year: "2nd Year",
+    coverLetter: "I have basic HTML knowledge and want to build on it through hands-on training.",
+    appliedAt: "2025-04-06T11:30:00.000Z",
+    currentStep: "Under Review",
+    stepUpdatedAt: "2025-04-06T11:30:00.000Z",
+    stepUpdatedBy: "superadmin",
+  },
+  {
+    id: "app_003",
+    programmeId: "prog_intern_design",
+    studentName: "Sneha Nair",
+    studentEmail: "sneha@example.com",
+    studentPhone: "+91 65432 10987",
+    college: "Manipal University",
+    course: "B.Des",
+    year: "4th Year",
+    coverLetter: "I have been using Figma for 1 year and have a strong portfolio of mobile app designs.",
+    appliedAt: "2025-04-16T09:00:00.000Z",
+    currentStep: "Interview",
+    stepUpdatedAt: "2025-04-20T10:00:00.000Z",
+    stepUpdatedBy: "superadmin",
+  },
+];
+
