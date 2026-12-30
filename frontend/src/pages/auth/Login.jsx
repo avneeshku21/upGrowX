@@ -64,6 +64,32 @@ function PasswordField({ id, value, onChange, placeholder, error }) {
   );
 }
 
+/* ── Shared card wrapper — defined at module level to prevent remount ── */
+function Card({ children }) {
+  return (
+    <div
+      className="w-full max-w-md mx-auto rounded-[24px] border p-8"
+      style={{ background: "var(--surface)", borderColor: "var(--border)" }}
+    >
+      <div className="flex flex-col items-center mb-6">
+        <span
+          className="flex items-center justify-center w-12 h-12 rounded-2xl on-primary text-sm font-bold font-heading mb-3"
+          style={{ background: "var(--primary)" }}
+        >
+          GM
+        </span>
+        <p className="font-heading font-semibold text-base" style={{ color: "var(--text)" }}>
+          GrowMoreX
+        </p>
+        <h1 className="font-heading font-bold text-2xl mt-4 text-center" style={{ color: "var(--heading, var(--text))" }}>
+          Student Portal Login
+        </h1>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════════════
    MAIN PAGE
    ═══════════════════════════════════════════════════════════════════ */
@@ -175,31 +201,6 @@ export default function Login() {
       setChanging(false);
     }
   }, [currentAcct, password, newPass, confirmPass, navigate]);
-
-  /* ── Shared card wrapper ── */
-  const Card = ({ children }) => (
-    <div
-      className="w-full max-w-md mx-auto rounded-[24px] border p-8"
-      style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-    >
-      {/* Logo + brand */}
-      <div className="flex flex-col items-center mb-6">
-        <span
-          className="flex items-center justify-center w-12 h-12 rounded-2xl on-primary text-sm font-bold font-heading mb-3"
-          style={{ background: "var(--primary)" }}
-        >
-          GM
-        </span>
-        <p className="font-heading font-semibold text-base" style={{ color: "var(--text)" }}>
-          GrowMoreX
-        </p>
-        <h1 className="font-heading font-bold text-2xl mt-4 text-center" style={{ color: "var(--heading, var(--text))" }}>
-          Student Portal Login
-        </h1>
-      </div>
-      {children}
-    </div>
-  );
 
   /* ── SUCCESS: password changed ── */
   if (changeOk) {
