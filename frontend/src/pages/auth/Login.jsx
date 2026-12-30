@@ -8,7 +8,7 @@
  *
  * Admin login is at /admin/login (separate page, unaffected).
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Info, CheckCircle, AlertTriangle, Lock } from "lucide-react";
 import { loginStudent, changePassword, getLockStatus } from "../../hooks/useStudentAuth";
@@ -44,7 +44,10 @@ function PasswordField({ id, value, onChange, placeholder, error }) {
         placeholder={placeholder}
         className="input-field pr-11"
         style={{ borderColor: error ? "var(--error)" : undefined }}
-        autoComplete={id === "new-pass" ? "new-password" : "current-password"}
+        autoComplete={id === "new-pass" ? "new-password" : id === "confirm-pass" ? "new-password" : "current-password"}
+        spellCheck="false"
+        autoCapitalize="none"
+        autoCorrect="off"
       />
       <button
         type="button"
@@ -83,6 +86,15 @@ export default function Login() {
   const [changeError,  setChangeError]  = useState("");
   const [changing,     setChanging]     = useState(false);
   const [changeOk,     setChangeOk]     = useState(false);
+
+  /* ── Clear any expired lock on mount ── */
+  useEffect(() => {
+    const { locked: stillLocked } = getLockStatus(identifier || "");
+    if (!stillLocked) {
+      setLocked(false);
+      setLockMsg("");
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Login submit ── */
   const handleLogin = useCallback(async (e) => {
@@ -297,7 +309,10 @@ export default function Login() {
               onChange={(e) => { setIdentifier(e.target.value); setLoginError(""); setLocked(false); }}
               placeholder="e.g. 9876543210 or you@email.com"
               className="input-field"
-              autoComplete="username"
+              autoComplete="email"
+              spellCheck="false"
+              autoCapitalize="none"
+              autoCorrect="off"
               disabled={locked}
             />
           </Field>
