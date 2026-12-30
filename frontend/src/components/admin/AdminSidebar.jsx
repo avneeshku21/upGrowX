@@ -98,30 +98,33 @@ function SidebarContent({ collapsed, setCollapsed, closeMobile, isMobile, user }
 
   return (
     <div className="flex flex-col h-full">
-      {/* Logo + toggle */}
-      <div className="flex items-center justify-between px-4 py-4 border-b shrink-0" style={{ borderColor: "var(--border)" }}>
-        {!collapsed && (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex items-center justify-center w-8 h-8 rounded-lg text-white text-xs font-bold font-heading shrink-0" style={{ background: "var(--primary)" }}>GM</span>
-            <div className="min-w-0">
-              <p className="text-white font-heading font-semibold text-sm leading-tight truncate">GrowMoreX</p>
-              <p className="text-[10px] truncate" style={{ color: "var(--text-muted)" }}>Admin Panel</p>
-            </div>
-          </div>
+      {/* Collapse toggle only — logo has moved to the top header */}
+      <div
+        className="flex items-center px-3 py-3 border-b shrink-0"
+        style={{ borderColor: "var(--border)" }}
+      >
+        {!isMobile && (
+          <button
+            onClick={() => setCollapsed((p) => !p)}
+            className="p-1.5 rounded-lg transition-colors mx-auto"
+            style={{ color: "var(--text-muted)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
         )}
-        {collapsed && (
-          <span className="flex items-center justify-center w-8 h-8 rounded-lg text-white text-xs font-bold mx-auto font-heading" style={{ background: "var(--primary)" }}>GM</span>
+        {isMobile && (
+          <button
+            onClick={closeMobile}
+            className="p-1.5 rounded-lg transition-colors ml-auto"
+            style={{ color: "var(--text-muted)" }}
+            aria-label="Close sidebar"
+          >
+            <X size={16} />
+          </button>
         )}
-        <button
-          onClick={isMobile ? closeMobile : () => setCollapsed((p) => !p)}
-          className="p-1.5 rounded-lg transition-colors ml-auto shrink-0"
-          style={{ color: "var(--text-muted)" }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-          aria-label={isMobile ? "Close sidebar" : (collapsed ? "Expand" : "Collapse")}
-        >
-          {isMobile ? <X size={16} /> : collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
       </div>
 
       {/* Nav groups — scrollable, never hides user card */}
@@ -180,19 +183,25 @@ export default function AdminSidebar({ collapsed, setCollapsed, mobileOpen, clos
         <SidebarContent collapsed={collapsed} setCollapsed={setCollapsed} isMobile={false} closeMobile={closeMobile} user={user} />
       </aside>
 
-      {/* Mobile drawer overlay — visible below lg */}
+      {/* Mobile drawer overlay — below header */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden"
-          style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(2px)" }}
+          className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+          style={{ top: "56px", background: "rgba(0,0,0,0.55)", backdropFilter: "blur(2px)" }}
           onClick={closeMobile}
         />
       )}
 
-      {/* Mobile sidebar drawer */}
+      {/* Mobile sidebar drawer — starts below the 56px header */}
       <aside
-        className={`fixed left-0 top-0 h-full z-50 lg:hidden flex flex-col transition-transform duration-300 border-r`}
-        style={{ width: "240px", background: "var(--surface)", borderColor: "var(--border)", transform: mobileOpen ? "translateX(0)" : "translateX(-100%)" }}
+        className="fixed left-0 bottom-0 z-50 lg:hidden flex flex-col transition-transform duration-300 border-r"
+        style={{
+          top: "56px",
+          width: "240px",
+          background: "var(--surface)",
+          borderColor: "var(--border)",
+          transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
+        }}
       >
         <SidebarContent collapsed={false} setCollapsed={setCollapsed} isMobile closeMobile={closeMobile} user={user} />
       </aside>

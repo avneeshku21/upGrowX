@@ -1,5 +1,5 @@
 /**
- * Login.jsx — single login page for every role.
+ * Login.jsx ? single login page for every role.
  *
  * Shows: logo + name, identifier field, password field, Log In button.
  * No tabs, no role dropdown. The backend finds the user, reads the role
@@ -165,7 +165,7 @@ export default function Login() {
             <CheckCircle size={28} style={{ color: "#22C55E" }} />
           </div>
           <p className="text-sm text-center" style={{ color: "var(--text-muted)" }}>
-            Redirecting to your dashboard…
+            Redirecting to your dashboard?
           </p>
         </div>
       </Shell>
@@ -200,7 +200,7 @@ export default function Login() {
             </p>
           )}
           <button type="submit" className="btn-primary w-full mt-1" disabled={changing}>
-            {changing ? "Updating…" : "Set New Password"}
+            {changing ? "Updating?" : "Set New Password"}
           </button>
         </form>
       </Shell>
@@ -251,7 +251,7 @@ export default function Login() {
         )}
 
         <button type="submit" className="btn-primary w-full mt-1" disabled={loading}>
-          {loading ? "Signing in…" : "Log In"}
+          {loading ? "Signing in?" : "Log In"}
         </button>
       </form>
 
